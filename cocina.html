@@ -179,4 +179,77 @@ if(!o.c)s.appendChild(el("p","note","Todavía no elegiste nada. Sumá productos 
 o.l.forEach(function(x){var r=el("div","line");r.appendChild(el("span",null,x[0]+" x "+x[1]));r.appendChild(el("span",null,money(x[2])));s.appendChild(r);nts(x[3]).forEach(function(t){s.appendChild(el("div","note","   ↳ "+t))})});
 if(o.e){var ev=el("div","line");ev.appendChild(el("span",null,"Envío ("+$("zn").value+")"));ev.appendChild(el("span",null,money(o.e)));s.appendChild(ev)}if(o.c){var t=el("div","line tot");t.appendChild(el("span",null,"Total"));t.appendChild(el("span",null,money(o.t)));s.appendChild(t)}
 var wa=$("wa").value.replace(/\D/g,""),m=msg(),a=$("send");$("prev").textContent=o.c?m:"";
-var pg=payv(),tp=tpv(),ad=$("ad").value.trim(),ok=o.c>0&&wa.length>=8&&!!pg&&!!tp&&(tp!="Envío"||(!!ad&&!!$("zn").value))&&(tp!="Comer en el lugar"||!!mesaN())&&abierto();$("cl").hidden=abierto();if(!abierto())$("clp").textContent="¡Te esperamos! Abrimos a las "+prox()+". Atendemos todos los días de 11:30 a 15:30 y de 19:00 a 01:00. Podés ver el menú, pero los pedidos se habilitan cuando abrimos.";$("eta").textContent=tp?"Tu pedido queda confirma
+var pg=payv(),tp=tpv(),ad=$("ad").value.trim(),ok=o.c>0&&wa.length>=8&&!!pg&&!!tp&&(tp!="Envío"||(!!ad&&!!$("zn").value))&&(tp!="Comer en el lugar"||!!mesaN())&&abierto();$("cl").hidden=abierto();if(!abierto())$("clp").textContent="¡Te esperamos! Abrimos a las "+prox()+". Atendemos todos los días de 11:30 a 15:30 y de 19:00 a 01:00. Podés ver el menú, pero los pedidos se habilitan cuando abrimos.";$("eta").textContent=tp?"Tu pedido queda confirmado cuando el local te responda por WhatsApp. Ahí te confirman la hora.":"";a.setAttribute("aria-disabled",ok?"false":"true");
+if(ok)a.href="https://wa.me/"+wa+"?text="+encodeURIComponent(m);else a.removeAttribute("href");
+$("hint").textContent=!o.c?"Elegí al menos un producto.":(!abierto()?"Estamos cerrados en este momento. Atendemos de 11:30 a 15:30 y de 19:00 a 01:00.":!tp?"Elegí cómo querés tu pedido: en el lugar, retiro o envío.":tp=="Comer en el lugar"&&!mesaN()?"Escribí el número de tu mesa.":tp=="Envío"&&!$("zn").value?"Elegí tu zona de envío.":tp=="Envío"&&!ad?"Escribí la dirección de entrega.":!pg?"Elegí un método de pago para poder enviar.":wa.length<8?"Falta el número de WhatsApp en la configuración de la demo.":"Se abrirá WhatsApp con tu pedido listo para enviar.")}
+$("send").onclick=function(e){if(this.getAttribute("aria-disabled")=="true"){e.preventDefault();return}this.href="https://wa.me/"+$("wa").value.replace(/\D/g,"")+"?text="+encodeURIComponent(msg());logOrder();sendOrder();$("oknote").hidden=false};
+$("go").onclick=function(){$("pedido").scrollIntoView({behavior:"smooth"})};
+$("nm").value=ld("lt-nm");$("wa").value=location.hash=="#prueba"?CONFIG.TEST:CONFIG.WA;if(location.hash=="#prueba")document.querySelector("header p").textContent="MODO PRUEBA · los pedidos van a tu número de prueba";$("alias").textContent=CONFIG.ALIAS;
+$("nm").oninput=function(){sv("lt-nm",this.value);upd()};$("ob").oninput=upd;
+
+var DB=null,OWNER=false,armed=false;
+function logOrder(){if(!DB)return;try{var o=items();DB.collection("pedidos").add({t:Date.now(),tipo:tpv(),pago:payv(),total:o.t,items:o.l.map(function(x){return {n:x[1],q:x[0],s:x[2]}})}).catch(function(){})}catch(e){}}
+function kv(t,m){var c=el("div","card");c.appendChild(el("h3",null,t));var k=Object.keys(m).sort(function(a,b){return m[b]-m[a]});if(!k.length)c.appendChild(el("p","note","Sin datos todavía."));k.slice(0,6).forEach(function(x){var r=el("div","line");r.appendChild(el("span",null,x));r.appendChild(el("span",null,String(m[x])));c.appendChild(r)});return c}
+function draw(docs){var s=$("stats");s.textContent="";var d=docs.map(function(x){return x.data()}),n=d.length,sum=0,td=0,tp={},pg={},pr={},hr={},t0=new Date();t0.setHours(0,0,0,0);
+d.forEach(function(o){sum+=o.total||0;if(o.t>=t0.getTime())td++;var a=o.tipo||"?";tp[a]=(tp[a]||0)+1;var b=o.pago||"?";pg[b]=(pg[b]||0)+1;(o.items||[]).forEach(function(i){pr[i.n]=(pr[i.n]||0)+(i.q||0)});var h=new Date(o.t).getHours()+":00";hr[h]=(hr[h]||0)+1});
+var top=el("div","card");top.appendChild(el("h3",null,"Resumen"));[["Pedidos registrados",n],["Pedidos de hoy",td],["Total vendido",money(sum)],["Ticket promedio",n?money(Math.round(sum/n)):"—"]].forEach(function(x){var r=el("div","line");r.appendChild(el("span",null,x[0]));r.appendChild(el("b",null,String(x[1])));top.appendChild(r)});s.appendChild(top);
+s.appendChild(kv("Tipo de pedido",tp));s.appendChild(kv("Método de pago",pg));s.appendChild(kv("Productos más pedidos (unidades)",pr));s.appendChild(kv("Horarios con más pedidos",hr));
+var l=el("div","card");l.appendChild(el("h3",null,"Últimos pedidos"));d.slice(0,12).forEach(function(o){var r=el("div","line"),dt=new Date(o.t);r.appendChild(el("span",null,dt.toLocaleDateString("es-AR")+" "+dt.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})+" · "+(o.tipo||"")));r.appendChild(el("span",null,money(o.total||0)));l.appendChild(r)});s.appendChild(l);
+s.appendChild(el("p","note","Se cuenta al tocar el botón de enviar: no confirma que el cliente haya mandado el mensaje en WhatsApp. No se guardan nombres ni direcciones."))}
+function loadStats(){var s=$("stats");if(!DB){s.textContent="La base de datos no está disponible en esta vista.";return}s.textContent="Cargando…";DB.collection("pedidos").orderBy("t","desc").limit(500).get().then(function(sn){draw(sn.docs)}).catch(function(e){s.textContent="No se pudo leer: "+(e&&e.code||"error")})}
+function route(){var on=location.hash=="#admin"&&OWNER;document.body.classList.toggle("ad",on);$("adm").hidden=!on;if(on)loadStats();var sf=location.hash=="#staff"||window.FORCE_STAFF;document.body.classList.toggle("st",sf);$("stf").hidden=!sf;if(sf&&!CONFIG.BACKEND){$("stl0").hidden=true;$("stb").hidden=false;if(window.API)stLoad()}}
+window.onhashchange=route;
+$("rf").onclick=loadStats;
+$("dl").onclick=function(){var b=this;if(!armed){armed=true;b.textContent="¿Seguro? Tocá de nuevo";return}armed=false;b.textContent="Borrar pedidos de prueba";if(!DB)return;DB.collection("pedidos").get().then(function(sn){return Promise.all(sn.docs.map(function(x){return DB.doc("pedidos/"+x.id).delete()}))}).then(loadStats).catch(function(){})};
+(async function(){try{var u=await claude.use("user");DB=await claude.use("db");if(u&&await u.isOwner()){OWNER=true;$("al2").hidden=false}}catch(e){}route()})();
+function mesaN(){return MESA||$("mn").value.trim()}
+function prox(){var d=new Date(),m=d.getHours()*60+d.getMinutes();return (m>=930&&m<1140)?"19:00":"11:30"}
+function abierto(){if(location.hash=="#prueba")return true;var d=new Date(),m=d.getHours()*60+d.getMinutes();return (m>=690&&m<930)||m>=1140||m<60}
+$("zn").onchange=upd;$("mn").oninput=upd;
+var PIN="",XM=0;
+function LQ(){try{return JSON.parse(localStorage.getItem("lt-q")||"null")||{o:[],x:0}}catch(e){return {o:[],x:0}}}
+function SQ(q){try{localStorage.setItem("lt-q",JSON.stringify(q))}catch(e){}}
+function rq(a){return fetch(CONFIG.BACKEND+"?accion="+a+"&pin="+encodeURIComponent(PIN)).then(function(r){return r.json()})}
+function rp(b){b.pin=PIN;return fetch(CONFIG.BACKEND,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)})}
+var API={
+nuevo:function(o){if(CONFIG.BACKEND){o.accion="nuevo";return rp(o)}var q=LQ();o.id=Date.now();o.estado="nuevo";q.o.push(o);SQ(q);return Promise.resolve()},
+cola:function(){if(CONFIG.BACKEND)return rq("cola");var q=LQ();return Promise.resolve({activos:q.o.filter(function(o){return o.estado=="nuevo"||o.estado=="preparando"}).length,extra:q.x})},
+lista:function(){if(CONFIG.BACKEND)return rq("lista");return Promise.resolve({pedidos:LQ().o.filter(function(o){return o.estado!="entregado"})})},
+estado:function(id,e){if(CONFIG.BACKEND)return rp({accion:"estado",id:id,estado:e});var q=LQ();q.o.forEach(function(o){if(o.id==id)o.estado=e});SQ(q);return Promise.resolve()},
+extra:function(m){if(CONFIG.BACKEND)return rp({accion:"extra",min:m});var q=LQ();q.x=m;SQ(q);return Promise.resolve()}};
+function refCola(){API.cola().then(function(d){EXTRA=(d.extra||0)+Math.max(0,(d.activos||0)-CONFIG.CAP)*CONFIG.STEP;upd()}).catch(function(){})}
+function sendOrder(){var o=items(),tp=tpv();API.nuevo({t:Date.now(),tipo:tp,mesa:(tp=="Comer en el lugar"?mesaN():""),nombre:$("nm").value.trim(),direccion:tp=="Envío"?$("ad").value.trim():"",comentario:$("ob").value.trim(),pago:payv(),total:o.t,listo:eta(""),llega:tp=="Envío"?eta(tp):"",items:o.l.map(function(x){return {n:x[1],q:x[0],notas:nts(x[3])}})}).then(function(){setTimeout(refCola,800)}).catch(function(){})}
+function hm(t){var d=new Date(+t);return pad(d.getHours())+":"+pad(d.getMinutes())}
+function stLoad(){Promise.all([API.lista(),API.cola()]).then(function(r){var d=r[0];if(d.error){$("pe").textContent="PIN incorrecto";$("stb").hidden=true;$("stl0").hidden=false;return}
+XM=r[1].extra||0;$("ex").textContent=XM;var L=(d.pedidos||[]).sort(function(a,b){return a.t-b.t}),box=$("sl");box.textContent="";
+$("nq").textContent=L.filter(function(o){return o.estado=="nuevo"||o.estado=="preparando"}).length;
+if(!L.length)box.appendChild(el("p","note","No hay pedidos pendientes."));
+L.forEach(function(o){var c=el("div","card"),t=el("div","line");c.style.borderLeft="6px solid "+({nuevo:"#e53935",preparando:"#fb8c00",listo:"#2e7d32"}[o.estado]||"#999");c.style.marginTop="10px";
+t.appendChild(el("b",null,"#"+String(o.id).slice(-4)+" · "+(o.mesa?"Mesa "+o.mesa:o.tipo)));t.appendChild(el("span","note","hecho "+hm(o.t)+" · listo "+(o.listo||"—")));c.appendChild(t);
+(o.items||[]).forEach(function(x){c.appendChild(el("div",null,x.q+" x "+x.n));(x.notas||[]).forEach(function(n){c.appendChild(el("div","note","   ↳ "+n))})});
+c.appendChild(el("div","note",[o.nombre,o.tipo=="Envío"?o.direccion:"",o.llega?"llega "+o.llega:"",o.pago,o.total?money(o.total):""].filter(Boolean).join(" · ")));
+if(o.comentario)c.appendChild(el("div","note","Comentario: "+o.comentario));
+var nx={nuevo:["Preparando","preparando"],preparando:["Listo","listo"],listo:["Entregado","entregado"]}[o.estado];
+if(nx){var b=el("button","btn",nx[0]);b.style.cssText="border:0;width:100%;font:inherit;cursor:pointer";b.onclick=function(){b.disabled=true;API.estado(o.id,nx[1]).then(function(){setTimeout(stLoad,700)})};c.appendChild(b)}
+box.appendChild(c)})}).catch(function(){$("pe").textContent="No se pudo conectar. Probá de nuevo."})}
+var PQ={},PX=[],PN={};
+function pPrep(){var m=0;M.forEach(function(p,i){if(PQ[i])m=Math.max(m,PT[p[0]]!=null?PT[p[0]]:(CT[p[2]]!=null?CT[p[2]]:15))});if(PX.length)m=Math.max(m,15);return m>0?m:5}
+function pEta(){var d=new Date(Date.now()+(pPrep()+EXTRA)*60000);d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);return pad(d.getHours())+":"+pad(d.getMinutes())}
+function pRender(){var l=$("pl"),st=l.scrollTop,cat="";l.textContent="";
+M.forEach(function(m,i){if(m[2]!=cat){cat=m[2];var h=el("div","note",cat.toUpperCase());h.style.cssText="font-weight:800;margin:10px 0 2px";l.appendChild(h)}
+var r=el("div","line"),c=el("span"),mi=el("button","cb","−"),n=el("b",null,String(PQ[i]||0)),pl=el("button","cb","+");r.style.alignItems="center";r.style.gap="8px";var nm=el("span",null,m[0]+" · "+money(m[1]));nm.style.flex="1";c.style.cssText="white-space:nowrap;flex:none;display:flex;align-items:center";r.appendChild(nm);mi.style.margin=pl.style.margin="0 6px";
+mi.onclick=function(){if(PQ[i]){PQ[i]--;pRender()}};pl.onclick=function(){PQ[i]=(PQ[i]||0)+1;pRender()};c.appendChild(mi);c.appendChild(n);c.appendChild(pl);r.appendChild(c);l.appendChild(r);if(PN[i]&&PN[i].length>(PQ[i]||0))PN[i].length=PQ[i]||0;for(var k=0;k<(PQ[i]||0);k++){(function(k){var ip=document.createElement("input");ip.placeholder="Aclaración"+(PQ[i]>1?" unidad "+(k+1):"")+" (ej.: sin lechuga)";ip.value=(PN[i]||[])[k]||"";ip.style.cssText="padding:8px;margin:0 0 6px";ip.oninput=function(){(PN[i]=PN[i]||[])[k]=ip.value};l.appendChild(ip)})(k)}});
+l.scrollTop=st;var t=0,k=[];M.forEach(function(m,i){if(PQ[i]){t+=PQ[i]*m[1];k.push(PQ[i]+" x "+m[0])}});PX.forEach(function(x){t+=x.p;k.push("1 x "+x.n)});
+$("pr").textContent=k.length?k.join(", ")+" — Total "+money(t)+" · Listo aprox. a las "+pEta()+" hs":"Tocá + en los productos para armar el pedido."}
+$("pad").onclick=function(){var n=$("po").value.trim(),p=parseInt($("pp").value.replace(/\D/g,""),10)||0;if(!n)return;PX.push({n:n,p:p});$("po").value="";$("pp").value="";pRender()};
+$("pa").onclick=function(){var it=[],t=0;M.forEach(function(m,i){if(PQ[i]){var nt=[];(PN[i]||[]).forEach(function(v,k){v=(v||"").trim();if(v)nt.push(PQ[i]>1?"Unidad "+(k+1)+": "+v:"Aclaración: "+v)});it.push({n:m[0],q:PQ[i],notas:nt});t+=PQ[i]*m[1]}});PX.forEach(function(x){it.push({n:x.n,q:1,notas:[]});t+=x.p});if(!it.length)return;var b=this,eh=pEta();b.disabled=true;
+API.nuevo({t:Date.now(),tipo:"Presencial",mesa:$("pm").value.trim(),nombre:"",direccion:"",comentario:$("pcm").value.trim(),pago:$("py").value,total:t,listo:eh,llega:"",items:it}).then(function(){PQ={};PX=[];PN={};$("pm").value="";$("pcm").value="";pRender();$("pc").textContent="✅ Pedido confirmado. Listo aprox. a las "+eh+" hs. Avisale al cliente.";b.disabled=false;setTimeout(function(){stLoad();refCola()},800)}).catch(function(){b.disabled=false})};
+pRender();
+$("pg").onclick=function(){PIN=$("pn").value.trim();if(!PIN)return;$("pe").textContent="";$("stl0").hidden=true;$("stb").hidden=false;stLoad()};
+$("mx").onclick=function(){API.extra(Math.max(0,XM-5)).then(function(){setTimeout(stLoad,700)})};
+$("px").onclick=function(){API.extra(XM+5).then(function(){setTimeout(stLoad,700)})};
+setInterval(function(){if(!$("stf").hidden&&!$("stb").hidden)stLoad()},20000);
+refCola();setInterval(refCola,60000);
+route();
+upd();
+</script></body></html>
