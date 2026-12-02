@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lo de Tony · Cocina</title>
+<style>
+:root{--bg:#fff;--tx:#111;--mu:#666;--bd:#e4e4e4;--card:#f7f7f7;--y:#ffd400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111;--tx:#f4f4f4;--mu:#aaa;--bd:#2c2c2c;--card:#1b1b1b}}
+:root[data-theme="dark"]{--bg:#111;--tx:#f4f4f4;--mu:#aaa;--bd:#2c2c2c;--card:#1b1b1b}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+header{background:#000;color:var(--y);text-align:center;padding:18px 12px}
+header h1{margin:0;font-size:1.9rem;letter-spacing:.5px;text-transform:uppercase}
+header p{margin:4px 0 0;color:#fff;font-size:.95rem}
+main{max-width:640px;margin:0 auto;padding:12px 14px}
+h2{font-size:1.15rem;margin:20px 0 6px;background:var(--y);color:#000;display:inline-block;padding:2px 12px;border-radius:6px;text-transform:uppercase}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0}.it{border-bottom:1px solid var(--bd)}.nt{padding:0 0 10px}.nt label{margin:6px 0 2px}.nt input{padding:8px}
+.row .i{flex:1}.row b{display:block}.row .pr{color:var(--tx);font-weight:700}
+.row small{color:var(--mu);display:block;line-height:1.3}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl button{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1.3rem;cursor:pointer}
+.ctl button.pl{background:var(--y);border-color:var(--y);color:#000}
+.ctl span{min-width:20px;text-align:center;font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-top:22px}
+.card h3{margin:0 0 8px}
+label{display:block;font-size:.9rem;color:var(--mu);margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+input[type=radio]{width:auto}.po{display:flex;align-items:center;gap:10px;color:var(--tx);font-size:1rem;padding:10px;border:1px solid var(--bd);border-radius:10px;margin:6px 0;cursor:pointer}.cb{font:inherit;font-weight:700;background:var(--y);color:#000;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;margin-left:8px}
+.line{display:flex;justify-content:space-between;padding:4px 0}
+.tot{font-size:1.3rem;font-weight:800;border-top:2px solid var(--tx);margin-top:8px;padding-top:8px}
+.btn{display:block;text-align:center;background:#25d366;color:#000;font-weight:800;text-decoration:none;padding:14px;border-radius:12px;margin-top:14px}
+.btn[aria-disabled="true"]{opacity:.45}
+.note{color:var(--mu);font-size:.85rem}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#000;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar button{background:var(--y);color:#000;font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+body.ad main>*:not(#adm){display:none}body.ad .bar{display:none}body.st main>*:not(#stf){display:none}body.st .bar{display:none}
+pre{white-space:pre-wrap;font:inherit;font-size:.9rem;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px}
+</style></head><body>
+<header><h1>Lo de Tony</h1><p>Panel del personal</p></header>
+<main>
+<section id="adm" hidden><h2>Administración</h2><p class="note">Solo la ves vos. Cuenta cada vez que se toca “Enviar pedido por WhatsApp”.</p><div id="stats"></div><p><button class="cb" id="rf" style="margin:0">Actualizar</button> <button class="cb" id="dl">Borrar pedidos de prueba</button></p><p><a href="#" id="bk" class="note">Volver a la página</a></p></section>
+<section id="stf" hidden><h2>Cocina</h2>
+<div id="stl0"><p class="note">Solo para el personal.</p><input id="pn" type="password" inputmode="numeric" placeholder="PIN" style="max-width:200px"> <button class="cb" id="pg">Entrar</button><p class="note" id="pe"></p></div>
+<div id="stb" hidden><p>En cola: <b id="nq">0</b> · Demora extra: <button class="cb" id="mx" style="margin:0">−5</button> <b id="ex">0</b> min <button class="cb" id="px">+5</button></p><details style="margin:10px 0"><summary><b>+ Tomar pedido en el local (abrir menú)</b></summary>
+<div id="pl" style="max-height:55vh;overflow:auto;margin:6px 0"></div>
+<div id="pr" style="font-weight:700"></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="po" placeholder="Otro producto (nombre)"><input id="pp" placeholder="Precio" inputmode="numeric" style="max-width:100px"><button class="cb" id="pad" style="margin:0">+</button></div>
+<div style="display:flex;gap:6px;margin-top:6px"><input id="pm" placeholder="Mesa (opcional)" inputmode="numeric" style="max-width:150px"><select id="py"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta / Mercado Pago</option><option>Paga al final</option></select></div>
+<input id="pcm" placeholder="Comentario general del pedido (opcional)" style="margin-top:6px">
+<button class="btn" id="pa" style="border:0;width:100%;font:inherit;cursor:pointer">Confirmar pedido</button>
+<p id="pc" style="font-weight:700"></p></details><div id="sl"></div></div>
+<p><a href="#" class="note">Volver a la página</a></p></section>
+<div class="card" id="cl" hidden style="margin-top:8px"><b>Lo de Tony está cerrado en este momento.</b><p class="note" id="clp" style="margin:4px 0 0"></p></div>
+<div id="menu"></div>
+<div class="card" id="pedido"><h3>Tu pedido</h3>
+<div id="sum"></div>
+<label for="nm">Tu nombre</label><input id="nm" placeholder="¿A nombre de quién?" autocomplete="name">
+<label for="ob">Otro comentario para todo el pedido (opcional)</label><textarea id="ob" rows="2" placeholder="Opcional"></textarea>
+<label>¿Cómo querés tu pedido? (obligatorio)</label>
+<div><label class="po"><input type="radio" name="tp" value="Comer en el lugar"> Comer en el lugar</label><label class="po"><input type="radio" name="tp" value="Retiro"> Lo retiro yo</label><label class="po"><input type="radio" name="tp" value="Envío"> Envío a domicilio</label></div>
+<div id="dr" hidden><label for="zn">Zona de envío</label><select id="zn"><option value="">Elegí tu zona</option><option value="Río Segundo">Río Segundo (+$4.000)</option><option value="Pilar">Pilar (+$6.000)</option></select><label for="ad">Dirección de entrega</label><input id="ad" placeholder="Calle, número y barrio" autocomplete="street-address"><p class="note">El costo del envío se suma al total.</p></div>
+<div id="ms" hidden><label for="mn">Número de mesa</label><input id="mn" inputmode="numeric" placeholder="Por ejemplo 5"></div>
+<p id="eta" style="font-weight:700"></p>
+<label>Método de pago (obligatorio)</label>
+<div id="pay"><label class="po"><input type="radio" name="pg" value="Efectivo"> Efectivo</label><label class="po"><input type="radio" name="pg" value="Transferencia"> Transferencia con alias</label></div>
+<div id="al" class="card" style="margin-top:8px" hidden><div class="note">Transferí al alias:</div><b style="font-size:1.25rem" id="alias"></b><button type="button" id="cp" class="cb">Copiar</button><p class="note">Después de enviar el pedido, mandá el comprobante por WhatsApp.</p></div>
+<a id="send" class="btn" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
+<p class="note" id="hint"></p>
+<p id="oknote" hidden style="font-weight:700">¡Listo! Se abrió WhatsApp: tocá “Enviar” para mandar tu pedido. Queda confirmado cuando el local te responda.</p>
+<details><summary class="note">Ver el mensaje que se enviará</summary><pre id="prev"></pre></details>
+</div>
+<input id="wa" type="hidden">
+<p style="text-align:center"><a href="https://instagram.com/lo_de_tony_" target="_blank" rel="noopener" class="note">Instagram @lo_de_tony_</a></p>
+<p style="text-align:center"><a id="al2" href="#admin" class="note" hidden>Administración</a></p>
+</main>
+<div class="bar"><div><div id="cnt" style="font-size:.85rem;opacity:.8"></div><div id="bt" style="font-size:1.2rem;font-weight:800"></div></div><button id="go">Ver pedido</button></div>
+<script>
+window.FORCE_STAFF=true;
+/* CONFIGURACIÓN: cambiar acá el número de WhatsApp del local (con código de país, solo números) y el alias de pago */
+var CONFIG={WA:"5493572535212",TEST:"5493572400875",ALIAS:"Lodetony2018",BACKEND:"",CAP:3,STEP:5};
+/* BACKEND: URL de la aplicación web de Google Apps Script. Vacío = modo prueba (los pedidos se guardan solo en este celular). CAP = pedidos que la cocina puede llevar a la vez; STEP = minutos que se suman por cada pedido de más. */
+var M=[
+["Hambur Tradi", 10000, "Hamburguesas", "Medallón de carne, lechuga, tomate, jamón, queso, huevo y mayo"],
+["Hambur Especial", 11000, "Hamburguesas", "Medallón de carne, lechuga, tomate, jamón, queso, huevo, cheddar, cebolla salteada y mayo"],
+["Hambur Tony (la más pedida)", 13500, "Hamburguesas", "Doble carne, cheddar, cebolla salteada, jamón, huevo, tomate, lechuga, mayonesa y queso tybo"],
+["Cangreburguer", 11000, "Hamburguesas", "Medallón de cerdo, lechuga, tomate, jamón, queso, cebolla morada, bacon, barbacoa y mayo"],
+["Vegetariana", 10000, "Hamburguesas", "Hambur de poroto negro, queso, lechuga, tomate y mayo"],
+["Monsters Tony (Cajita feliz)", 11000, "Hamburguesas", "Hambur pat, queso y mayo, más bebida, alfajor y juguete"],
+["Choringezá", 10000, "Hamburguesas", "Hambur de chori, tomate, lechuga, jamón, queso y mayo"],
+["Mini hamburguesas x4", 14000, "Hamburguesas", "Medallón de carne, lechuga, tomate, queso y mayo"],
+["Lomo Tradicional", 15500, "Lomitos", "Pan tostado, mayonesa, lechuga, tomate, carne, huevo, jamón y queso"],
+["Lomo Tony", 17500, "Lomitos", "Pan tostado, mayonesa, lechuga, tomate, carne, huevos revueltos y verdeo con salsa de barbacoa, jamón y queso"],
+["Lomo de Pollo", 15500, "Lomitos", "Pan tostado, mayonesa, lechuga, tomate, bife de pollo, huevos, jamón y queso"],
+["Lomo de Bondiola", 15500, "Lomitos", "Pan tostado, mayonesa, lechuga, tomate, bife de bondiola, huevo, jamón y queso"],
+["Lomo de Milanesa", 17500, "Lomitos", "Pan tostado, mayonesa, lechuga, tomate, milanesa, huevo, jamón y queso"],
+["Lomo masa de pizza (2-3 personas)", 25000, "Lomitos", "Pan tostado, mayonesa, lechuga, tomate, carne, huevo, jamón y queso"],
+["Lomo masa de pizza (4-5 personas)", 40000, "Lomitos", "Pan tostado, mayonesa, lechuga, tomate, carne, huevo, jamón y queso"],
+["Bondiola Asada", 13500, "Sándwiches", "Pan tostado, mayonesa, lechuga, tomate, bife de bondiola al verdeo con salsa de morrones"],
+["Pollo", 13500, "Sándwiches", "Pan tostado, mayonesa, lechuga, tomate, bife de pollo con queso tybo"],
+["Choripan", 8500, "Sándwiches", "Pan tostado, mayonesa, lechuga, tomate, chori con salsa de morrones y chimy"],
+["Milanesa / Suprema", 13500, "Sándwiches", "Pan tostado, milanesa o suprema, mayonesa, lechuga y tomate"],
+["Baguet", 8500, "Sándwiches", "Pan tostado, jamón, queso, huevo frito, lechuga, tomate y mayonesa"],
+["Desmechado de Bondiola", 16000, "Sándwiches", "Pan tostado, bondiola de cerdo, verduras salteadas, salsa de morrones y mayonesa"],
+["Chori Tony", 11000, "Sándwiches", "Pan tostado, mayonesa, lechuga, tomate, huevo revuelto con verdeo, queso tybo y barbacoa, chori"],
+["Fajitas Tony", 16000, "Sándwiches", "Pan bagette tostado, pollo o carne cortado en hebras, verduras salteadas y mayonesa"],
+["Combo Hambur Tradi", 12500, "Combos", "Hambur Tradi + papas + gaseosa"],
+["Combo Lomo Tony", 19500, "Combos", "Lomo Tony + papas + gaseosa"],
+["Combo Pollo", 16500, "Combos", "Sándwich de pollo + papas + gaseosa"],
+["Combo Choripan", 11500, "Combos", "Choripan + papas + gaseosa"],
+["Medallón extra", 3500, "Extras", ""],
+["Huevo extra", 2500, "Extras", ""],
+["Cheddar extra", 2500, "Extras", ""],
+["Papas fritas (porción)", 5500, "Extras", ""],
+["Gaseosa 500 ml", 4000, "Bebidas", "Coca-Cola, Fanta o Sprite"],
+["Agua saborizada 500 ml", 3500, "Bebidas", ""],
+["Soda 500 ml", 3000, "Bebidas", ""],
+["Cerveza en lata", 4500, "Bebidas", ""],
+["Doble Cola o Pritty 500 ml", 3500, "Bebidas", ""],
+["Gaseosa 1,5 L", 8000, "Bebidas", "Coca-Cola, Fanta o Sprite"],
+["Agua saborizada 1,5 L", 5000, "Bebidas", ""],
+["Pritty 1,5 L", 5000, "Bebidas", ""],
+["Agua mineral 1,5 L", 5000, "Bebidas", ""],
+["Cerveza", 8000, "Bebidas", ""],
+["Botella de vino", 10000, "Bebidas", ""],
+["Pizza Muzzarella", 12500, "Pizzas", "Salsa de tomate y muzzarella"],
+["Pizza Especial", 15500, "Pizzas", "Salsa de tomate, muzzarella y jamón"],
+["Pizza Fugazeta", 15500, "Pizzas", "Muzzarella, cebolla y orégano"],
+["Pizza Napolitana", 15500, "Pizzas", "Salsa de tomate, muzzarella, rodajas de tomate y orégano"],
+["Pizza La Celeste", 15500, "Pizzas", "Salsa de tomate, muzzarella y papas fritas"],
+["Pizza Mr. Tony", 16500, "Pizzas", "Ingredientes secretos"],
+["Cheesecake de frutos rojos", 6500, "Postres", ""],
+["Tiramisú", 6500, "Postres", ""],
+["Chocotorta", 6500, "Postres", ""],
+["Casata", 6500, "Postres", ""]];
+var CN={"Hamburguesas":"Todas vienen con papas fritas.","Lomitos":"Todos vienen con papas fritas.","Sándwiches":"Todos vienen con papas fritas.","Combos":"Incluyen papas fritas y gaseosa.","Bebidas":"Las bebidas alcohólicas (cerveza y vino) son solo para mayores de 18 años."},ZN={"Río Segundo":4000,"Pilar":6000};
+var q={},N={},P={};
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function money(n){return "$"+n.toLocaleString("es-AR")}
+function ld(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var cat="",nums=[];
+M.forEach(function(m,i){var box=$("menu");
+if(m[2]!=cat){cat=m[2];box.appendChild(el("h2",null,cat));if(CN[cat])box.appendChild(el("p","note",CN[cat]))}
+var r=el("div","row"),d=el("div","i"),b=el("b",null,m[0]);d.appendChild(b);d.appendChild(el("span","pr",money(m[1])));d.appendChild(el("small",null,m[3]));
+var c=el("div","ctl"),mi=el("button",null,"−"),pl=el("button","pl","+"),n=el("span",null,"0");nums[i]=n;
+mi.setAttribute("aria-label","Quitar "+m[0]);pl.setAttribute("aria-label","Agregar "+m[0]);
+mi.onclick=function(){if(q[i]){q[i]--;upd()}};pl.onclick=function(){q[i]=(q[i]||0)+1;upd()};
+c.appendChild(mi);c.appendChild(n);c.appendChild(pl);r.appendChild(d);r.appendChild(c);var w=el("div","it"),p=el("div","nt");p.hidden=true;P[i]=p;w.appendChild(r);w.appendChild(p);box.appendChild(w)});
+function items(){var t=0,c=0,l=[];M.forEach(function(m,i){if(q[i]){t+=q[i]*m[1];c+=q[i];l.push([q[i],m[0],q[i]*m[1],i])}});var e=tpv()=="Envío"?(ZN[$("zn").value]||0):0;return {t:t+e,c:c,l:l,e:e}}
+function msg(){var o=items(),s="¡Hola Lo de Tony! Quiero hacer un pedido:\n";
+o.l.forEach(function(x){s+="• "+x[0]+" x "+x[1]+" — "+money(x[2])+"\n";nts(x[3]).forEach(function(t){s+="   ↳ "+t+"\n"})});
+if(o.e)s+="\nEnvío ("+$("zn").value+"): "+money(o.e);s+="\nTotal: "+money(o.t);var n=$("nm").value.trim(),ob=$("ob").value.trim();
+if(n)s+="\nNombre: "+n;if(ob)s+="\nComentario: "+ob;var tp=tpv();if(tp=="Comer en el lugar")s+="\nTipo: Para comer en el lugar"+(mesaN()?" · Mesa "+mesaN():"");if(tp=="Retiro")s+="\nTipo: Retiro en el local";if(tp=="Envío")s+="\nTipo: Envío a domicilio\nDirección: "+$("ad").value.trim();if(tp){s+="\nPedido hecho: "+hhmm(0)+" · Preparación: ~"+(prep()+EXTRA)+" min"+(CONFIG.BACKEND?" (según la cola actual de cocina)":" (sin contar la cola de cocina)");if(tp=="Envío")s+="\nViaje estimado: ~"+VIAJE+" min"}var pg=payv();if(pg=="Efectivo")s+="\nPago: Efectivo";if(pg=="Transferencia")s+="\nPago: Transferencia al alias "+CONFIG.ALIAS+"\nTe envío el comprobante en el próximo mensaje.";return s}
+var VIAJE=10,EXTRA=0,PT={"Bondiola Asada":20,"Lomo de Bondiola":20,"Desmechado de Bondiola":20,"Lomo masa de pizza (2-3 personas)":20,"Lomo masa de pizza (4-5 personas)":20,"Choripan":10,"Chori Tony":10,"Choringezá":10,"Combo Lomo Tony":10,"Combo Choripan":10},CT={"Hamburguesas":15,"Lomitos":10,"Sándwiches":15,"Combos":15,"Pizzas":20,"Extras":0,"Bebidas":0,"Postres":0};
+function prep(){var m=0;M.forEach(function(p,i){if(q[i])m=Math.max(m,PT[p[0]]!=null?PT[p[0]]:(CT[p[2]]!=null?CT[p[2]]:15))});return m>0?m:5}
+var MESA=(location.hash.match(/^#mesa-(\d{1,3})$/)||[])[1]||"";
+if(MESA){document.querySelectorAll('input[name="tp"]').forEach(function(r){if(r.value=="Comer en el lugar")r.checked=true;else r.parentNode.style.display="none"});document.querySelector("header p").textContent="Mesa "+MESA+" · Armá tu pedido y mandalo por WhatsApp"}
+function pad(n){return (n<10?"0":"")+n}
+function hhmm(m){var d=new Date(Date.now()+m*60000);return pad(d.getHours())+":"+pad(d.getMinutes())}
+function eta(tp){var d=new Date(Date.now()+(prep()+EXTRA+(tp=="Envío"?VIAJE:0))*60000);d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);return pad(d.getHours())+":"+pad(d.getMinutes())}
+setInterval(function(){upd()},60000);
+function tpv(){var r=document.querySelector('input[name="tp"]:checked');return r?r.value:""}
+document.querySelectorAll('input[name="tp"]').forEach(function(r){r.onchange=function(){$("dr").hidden=tpv()!="Envío";$("ms").hidden=!(tpv()=="Comer en el lugar"&&!MESA);upd()}});
+$("ad").oninput=upd;
+function payv(){var r=document.querySelector('input[name="pg"]:checked');return r?r.value:""}
+document.querySelectorAll('input[name="pg"]').forEach(function(r){r.onchange=function(){$("al").hidden=payv()!="Transferencia";upd()}});
+$("cp").onclick=function(){var b=this;try{navigator.clipboard.writeText(CONFIG.ALIAS).then(function(){b.textContent="¡Copiado!"},function(){b.textContent="Copialo a mano"})}catch(e){b.textContent="Copialo a mano"}};
+function nts(i){var a=N[i]||[],r=[];a.forEach(function(v,k){v=(v||"").trim();if(v)r.push(q[i]>1?"Unidad "+(k+1)+": "+v:"Aclaración: "+v)});return r}
+function sync(i){var p=P[i],n=q[i]||0,a=N[i]=N[i]||[];
+while(p.children.length>n)p.removeChild(p.lastChild);
+while(p.children.length<n){(function(k){var w=el("div"),l=el("label",null,""),inp=document.createElement("input");inp.placeholder="Escribí acá…";inp.maxLength=80;inp.oninput=function(){a[k]=inp.value;upd()};w.appendChild(l);w.appendChild(inp);w._l=l;p.appendChild(w)})(p.children.length)}
+if(a.length>n)a.length=n;
+for(var k=0;k<p.children.length;k++)p.children[k]._l.textContent=(n>1?"Aclaración · unidad "+(k+1):"Aclaración")+" (ejemplo: sin lechuga)";
+p.hidden=n==0}
+function upd(){var o=items();M.forEach(function(m,i){nums[i].textContent=q[i]||0;sync(i)});
+$("cnt").textContent=o.c+(o.c==1?" producto":" productos");$("bt").textContent=money(o.t);
+var s=$("sum");s.textContent="";
+if(!o.c)s.appendChild(el("p","note","Todavía no elegiste nada. Sumá productos con el botón +."));
+o.l.forEach(function(x){var r=el("div","line");r.appendChild(el("span",null,x[0]+" x "+x[1]));r.appendChild(el("span",null,money(x[2])));s.appendChild(r);nts(x[3]).forEach(function(t){s.appendChild(el("div","note","   ↳ "+t))})});
+if(o.e){var ev=el("div","line");ev.appendChild(el("span",null,"Envío ("+$("zn").value+")"));ev.appendChild(el("span",null,money(o.e)));s.appendChild(ev)}if(o.c){var t=el("div","line tot");t.appendChild(el("span",null,"Total"));t.appendChild(el("span",null,money(o.t)));s.appendChild(t)}
+var wa=$("wa").value.replace(/\D/g,""),m=msg(),a=$("send");$("prev").textContent=o.c?m:"";
+var pg=payv(),tp=tpv(),ad=$("ad").value.trim(),ok=o.c>0&&wa.length>=8&&!!pg&&!!tp&&(tp!="Envío"||(!!ad&&!!$("zn").value))&&(tp!="Comer en el lugar"||!!mesaN())&&abierto();$("cl").hidden=abierto();if(!abierto())$("clp").textContent="¡Te esperamos! Abrimos a las "+prox()+". Atendemos todos los días de 11:30 a 15:30 y de 19:00 a 01:00. Podés ver el menú, pero los pedidos se habilitan cuando abrimos.";$("eta").textContent=tp?"Tu pedido queda confirma
