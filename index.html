@@ -40,9 +40,16 @@ pre{white-space:pre-wrap;font:inherit;font-size:.9rem;background:var(--bg);borde
 <section id="adm" hidden><h2>Administración</h2><p class="note">Solo la ves vos. Cuenta cada vez que se toca “Enviar pedido por WhatsApp”.</p><div id="stats"></div><p><button class="cb" id="rf" style="margin:0">Actualizar</button> <button class="cb" id="dl">Borrar pedidos de prueba</button></p><p><a href="#" id="bk" class="note">Volver a la página</a></p></section>
 <section id="stf" hidden><h2>Cocina</h2>
 <div id="stl0"><p class="note">Solo para el personal.</p><input id="pn" type="password" inputmode="numeric" placeholder="PIN" style="max-width:200px"> <button class="cb" id="pg">Entrar</button><p class="note" id="pe"></p></div>
-<div id="stb" hidden><p>En cola: <b id="nq">0</b> · Demora extra: <button class="cb" id="mx" style="margin:0">−5</button> <b id="ex">0</b> min <button class="cb" id="px">+5</button></p><details style="margin:10px 0"><summary class="note">+ Cargar pedido presencial</summary><input id="pt" placeholder="Qué pidieron (ej.: 2 lomos tony)"> <input id="pm" placeholder="Mesa (opcional)" inputmode="numeric" style="max-width:160px;margin-top:6px"> <button class="cb" id="pa" style="margin-left:0">Cargar</button></details><div id="sl"></div></div>
+<div id="stb" hidden><p>En cola: <b id="nq">0</b> · Demora extra: <button class="cb" id="mx" style="margin:0">−5</button> <b id="ex">0</b> min <button class="cb" id="px">+5</button></p><details style="margin:10px 0"><summary><b>+ Tomar pedido en el local (abrir menú)</b></summary>
+<div id="pl" style="max-height:55vh;overflow:auto;margin:6px 0"></div>
+<div id="pr" style="font-weight:700"></div>
+<div style="display:flex;gap:6px;margin-top:8px"><input id="po" placeholder="Otro producto (nombre)"><input id="pp" placeholder="Precio" inputmode="numeric" style="max-width:100px"><button class="cb" id="pad" style="margin:0">+</button></div>
+<div style="display:flex;gap:6px;margin-top:6px"><input id="pm" placeholder="Mesa (opcional)" inputmode="numeric" style="max-width:150px"><select id="py"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta / Mercado Pago</option><option>Paga al final</option></select></div>
+<input id="pcm" placeholder="Comentario general del pedido (opcional)" style="margin-top:6px">
+<button class="btn" id="pa" style="border:0;width:100%;font:inherit;cursor:pointer">Confirmar pedido</button>
+<p id="pc" style="font-weight:700"></p></details><div id="sl"></div></div>
 <p><a href="#" class="note">Volver a la página</a></p></section>
-<div class="card" id="cl" hidden style="margin-top:8px"><b>Ahora estamos cerrados.</b><p class="note" style="margin:4px 0 0">Atendemos todos los días de 11:30 a 15:30 y de 19:00 a 01:00.</p></div>
+<div class="card" id="cl" hidden style="margin-top:8px"><b>Lo de Tony está cerrado en este momento.</b><p class="note" id="clp" style="margin:4px 0 0"></p></div>
 <div id="menu"></div>
 <div class="card" id="pedido"><h3>Tu pedido</h3>
 <div id="sum"></div>
@@ -68,7 +75,7 @@ pre{white-space:pre-wrap;font:inherit;font-size:.9rem;background:var(--bg);borde
 <div class="bar"><div><div id="cnt" style="font-size:.85rem;opacity:.8"></div><div id="bt" style="font-size:1.2rem;font-weight:800"></div></div><button id="go">Ver pedido</button></div>
 <script>
 /* CONFIGURACIÓN: cambiar acá el número de WhatsApp del local (con código de país, solo números) y el alias de pago */
-var CONFIG={WA:"5493572535212",TEST:"5493572400875",ALIAS:"Lodetony2018",BACKEND:"",CAP:3,STEP:5};
+var CONFIG={WA:"5493572535212",TEST:"5493572400875",ALIAS:"Lodetony2018",BACKEND:"https://script.google.com/macros/s/AKfycbz2QiVX_d9j9dEr4cRLEcO8yeTM3NqkwBml0o7hHvf1b7dnjtQoOm0bRkWt0YTb4UfReQ/exec",CAP:3,STEP:5};
 /* BACKEND: URL de la aplicación web de Google Apps Script. Vacío = modo prueba (los pedidos se guardan solo en este celular). CAP = pedidos que la cocina puede llevar a la vez; STEP = minutos que se suman por cada pedido de más. */
 var M=[
 ["Hambur Tradi", 10000, "Hamburguesas", "Medallón de carne, lechuga, tomate, jamón, queso, huevo y mayo"],
@@ -142,7 +149,7 @@ function items(){var t=0,c=0,l=[];M.forEach(function(m,i){if(q[i]){t+=q[i]*m[1];
 function msg(){var o=items(),s="¡Hola Lo de Tony! Quiero hacer un pedido:\n";
 o.l.forEach(function(x){s+="• "+x[0]+" x "+x[1]+" — "+money(x[2])+"\n";nts(x[3]).forEach(function(t){s+="   ↳ "+t+"\n"})});
 if(o.e)s+="\nEnvío ("+$("zn").value+"): "+money(o.e);s+="\nTotal: "+money(o.t);var n=$("nm").value.trim(),ob=$("ob").value.trim();
-if(n)s+="\nNombre: "+n;if(ob)s+="\nComentario: "+ob;var tp=tpv();if(tp=="Comer en el lugar")s+="\nTipo: Para comer en el lugar"+(mesaN()?" · Mesa "+mesaN():"");if(tp=="Retiro")s+="\nTipo: Retiro en el local";if(tp=="Envío")s+="\nTipo: Envío a domicilio\nDirección: "+$("ad").value.trim();if(tp){s+="\nPedido hecho: "+hhmm(0)+" · Preparación: ~"+(prep()+EXTRA)+" min (sin contar la cola de cocina)";if(tp=="Envío")s+="\nViaje estimado: ~"+VIAJE+" min"}var pg=payv();if(pg=="Efectivo")s+="\nPago: Efectivo";if(pg=="Transferencia")s+="\nPago: Transferencia al alias "+CONFIG.ALIAS+"\nTe envío el comprobante en el próximo mensaje.";return s}
+if(n)s+="\nNombre: "+n;if(ob)s+="\nComentario: "+ob;var tp=tpv();if(tp=="Comer en el lugar")s+="\nTipo: Para comer en el lugar"+(mesaN()?" · Mesa "+mesaN():"");if(tp=="Retiro")s+="\nTipo: Retiro en el local";if(tp=="Envío")s+="\nTipo: Envío a domicilio\nDirección: "+$("ad").value.trim();if(tp){s+="\nPedido hecho: "+hhmm(0)+" · Preparación: ~"+(prep()+EXTRA)+" min"+(CONFIG.BACKEND?" (según la cola actual de cocina)":" (sin contar la cola de cocina)");if(tp=="Envío")s+="\nViaje estimado: ~"+VIAJE+" min"}var pg=payv();if(pg=="Efectivo")s+="\nPago: Efectivo";if(pg=="Transferencia")s+="\nPago: Transferencia al alias "+CONFIG.ALIAS+"\nTe envío el comprobante en el próximo mensaje.";return s}
 var VIAJE=10,EXTRA=0,PT={"Bondiola Asada":20,"Lomo de Bondiola":20,"Desmechado de Bondiola":20,"Lomo masa de pizza (2-3 personas)":20,"Lomo masa de pizza (4-5 personas)":20,"Choripan":10,"Chori Tony":10,"Choringezá":10,"Combo Lomo Tony":10,"Combo Choripan":10},CT={"Hamburguesas":15,"Lomitos":10,"Sándwiches":15,"Combos":15,"Pizzas":20,"Extras":0,"Bebidas":0,"Postres":0};
 function prep(){var m=0;M.forEach(function(p,i){if(q[i])m=Math.max(m,PT[p[0]]!=null?PT[p[0]]:(CT[p[2]]!=null?CT[p[2]]:15))});return m>0?m:5}
 var MESA=(location.hash.match(/^#mesa-(\d{1,3})$/)||[])[1]||"";
@@ -171,7 +178,7 @@ if(!o.c)s.appendChild(el("p","note","Todavía no elegiste nada. Sumá productos 
 o.l.forEach(function(x){var r=el("div","line");r.appendChild(el("span",null,x[0]+" x "+x[1]));r.appendChild(el("span",null,money(x[2])));s.appendChild(r);nts(x[3]).forEach(function(t){s.appendChild(el("div","note","   ↳ "+t))})});
 if(o.e){var ev=el("div","line");ev.appendChild(el("span",null,"Envío ("+$("zn").value+")"));ev.appendChild(el("span",null,money(o.e)));s.appendChild(ev)}if(o.c){var t=el("div","line tot");t.appendChild(el("span",null,"Total"));t.appendChild(el("span",null,money(o.t)));s.appendChild(t)}
 var wa=$("wa").value.replace(/\D/g,""),m=msg(),a=$("send");$("prev").textContent=o.c?m:"";
-var pg=payv(),tp=tpv(),ad=$("ad").value.trim(),ok=o.c>0&&wa.length>=8&&!!pg&&!!tp&&(tp!="Envío"||(!!ad&&!!$("zn").value))&&(tp!="Comer en el lugar"||!!mesaN())&&abierto();$("cl").hidden=abierto();$("eta").textContent=tp?"Tu pedido queda confirmado cuando el local te responda por WhatsApp. Ahí te confirman la hora.":"";a.setAttribute("aria-disabled",ok?"false":"true");
+var pg=payv(),tp=tpv(),ad=$("ad").value.trim(),ok=o.c>0&&wa.length>=8&&!!pg&&!!tp&&(tp!="Envío"||(!!ad&&!!$("zn").value))&&(tp!="Comer en el lugar"||!!mesaN())&&abierto();$("cl").hidden=abierto();if(!abierto())$("clp").textContent="¡Te esperamos! Abrimos a las "+prox()+". Atendemos todos los días de 11:30 a 15:30 y de 19:00 a 01:00. Podés ver el menú, pero los pedidos se habilitan cuando abrimos.";$("eta").textContent=tp?"Tu pedido queda confirmado cuando el local te responda por WhatsApp. Ahí te confirman la hora.":"";a.setAttribute("aria-disabled",ok?"false":"true");
 if(ok)a.href="https://wa.me/"+wa+"?text="+encodeURIComponent(m);else a.removeAttribute("href");
 $("hint").textContent=!o.c?"Elegí al menos un producto.":(!abierto()?"Estamos cerrados en este momento. Atendemos de 11:30 a 15:30 y de 19:00 a 01:00.":!tp?"Elegí cómo querés tu pedido: en el lugar, retiro o envío.":tp=="Comer en el lugar"&&!mesaN()?"Escribí el número de tu mesa.":tp=="Envío"&&!$("zn").value?"Elegí tu zona de envío.":tp=="Envío"&&!ad?"Escribí la dirección de entrega.":!pg?"Elegí un método de pago para poder enviar.":wa.length<8?"Falta el número de WhatsApp en la configuración de la demo.":"Se abrirá WhatsApp con tu pedido listo para enviar.")}
 $("send").onclick=function(e){if(this.getAttribute("aria-disabled")=="true"){e.preventDefault();return}this.href="https://wa.me/"+$("wa").value.replace(/\D/g,"")+"?text="+encodeURIComponent(msg());logOrder();sendOrder();$("oknote").hidden=false};
@@ -189,12 +196,13 @@ s.appendChild(kv("Tipo de pedido",tp));s.appendChild(kv("Método de pago",pg));s
 var l=el("div","card");l.appendChild(el("h3",null,"Últimos pedidos"));d.slice(0,12).forEach(function(o){var r=el("div","line"),dt=new Date(o.t);r.appendChild(el("span",null,dt.toLocaleDateString("es-AR")+" "+dt.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})+" · "+(o.tipo||"")));r.appendChild(el("span",null,money(o.total||0)));l.appendChild(r)});s.appendChild(l);
 s.appendChild(el("p","note","Se cuenta al tocar el botón de enviar: no confirma que el cliente haya mandado el mensaje en WhatsApp. No se guardan nombres ni direcciones."))}
 function loadStats(){var s=$("stats");if(!DB){s.textContent="La base de datos no está disponible en esta vista.";return}s.textContent="Cargando…";DB.collection("pedidos").orderBy("t","desc").limit(500).get().then(function(sn){draw(sn.docs)}).catch(function(e){s.textContent="No se pudo leer: "+(e&&e.code||"error")})}
-function route(){var on=location.hash=="#admin"&&OWNER;document.body.classList.toggle("ad",on);$("adm").hidden=!on;if(on)loadStats();var sf=location.hash=="#staff";document.body.classList.toggle("st",sf);$("stf").hidden=!sf;if(sf&&!CONFIG.BACKEND){$("stl0").hidden=true;$("stb").hidden=false;stLoad()}}
+function route(){var on=location.hash=="#admin"&&OWNER;document.body.classList.toggle("ad",on);$("adm").hidden=!on;if(on)loadStats();var sf=location.hash=="#staff";document.body.classList.toggle("st",sf);$("stf").hidden=!sf;if(sf&&!CONFIG.BACKEND){$("stl0").hidden=true;$("stb").hidden=false;if(window.API)stLoad()}}
 window.onhashchange=route;
 $("rf").onclick=loadStats;
 $("dl").onclick=function(){var b=this;if(!armed){armed=true;b.textContent="¿Seguro? Tocá de nuevo";return}armed=false;b.textContent="Borrar pedidos de prueba";if(!DB)return;DB.collection("pedidos").get().then(function(sn){return Promise.all(sn.docs.map(function(x){return DB.doc("pedidos/"+x.id).delete()}))}).then(loadStats).catch(function(){})};
 (async function(){try{var u=await claude.use("user");DB=await claude.use("db");if(u&&await u.isOwner()){OWNER=true;$("al2").hidden=false}}catch(e){}route()})();
 function mesaN(){return MESA||$("mn").value.trim()}
+function prox(){var d=new Date(),m=d.getHours()*60+d.getMinutes();return (m>=930&&m<1140)?"19:00":"11:30"}
 function abierto(){if(location.hash=="#prueba")return true;var d=new Date(),m=d.getHours()*60+d.getMinutes();return (m>=690&&m<930)||m>=1140||m<60}
 $("zn").onchange=upd;$("mn").oninput=upd;
 var PIN="",XM=0;
@@ -217,17 +225,30 @@ $("nq").textContent=L.filter(function(o){return o.estado=="nuevo"||o.estado=="pr
 if(!L.length)box.appendChild(el("p","note","No hay pedidos pendientes."));
 L.forEach(function(o){var c=el("div","card"),t=el("div","line");c.style.borderLeft="6px solid "+({nuevo:"#e53935",preparando:"#fb8c00",listo:"#2e7d32"}[o.estado]||"#999");c.style.marginTop="10px";
 t.appendChild(el("b",null,"#"+String(o.id).slice(-4)+" · "+(o.mesa?"Mesa "+o.mesa:o.tipo)));t.appendChild(el("span","note","hecho "+hm(o.t)+" · listo "+(o.listo||"—")));c.appendChild(t);
-(o.items||[]).forEach(function(x){c.appendChild(el("div",null,(x.q==1&&o.tipo=="Presencial")?x.n:x.q+" x "+x.n));(x.notas||[]).forEach(function(n){c.appendChild(el("div","note","   ↳ "+n))})});
+(o.items||[]).forEach(function(x){c.appendChild(el("div",null,x.q+" x "+x.n));(x.notas||[]).forEach(function(n){c.appendChild(el("div","note","   ↳ "+n))})});
 c.appendChild(el("div","note",[o.nombre,o.tipo=="Envío"?o.direccion:"",o.llega?"llega "+o.llega:"",o.pago,o.total?money(o.total):""].filter(Boolean).join(" · ")));
 if(o.comentario)c.appendChild(el("div","note","Comentario: "+o.comentario));
 var nx={nuevo:["Preparando","preparando"],preparando:["Listo","listo"],listo:["Entregado","entregado"]}[o.estado];
 if(nx){var b=el("button","btn",nx[0]);b.style.cssText="border:0;width:100%;font:inherit;cursor:pointer";b.onclick=function(){b.disabled=true;API.estado(o.id,nx[1]).then(function(){setTimeout(stLoad,700)})};c.appendChild(b)}
 box.appendChild(c)})}).catch(function(){$("pe").textContent="No se pudo conectar. Probá de nuevo."})}
-$("pa").onclick=function(){var t=$("pt").value.trim();if(!t)return;var b=this;b.disabled=true;API.nuevo({t:Date.now(),tipo:"Presencial",mesa:$("pm").value.trim(),nombre:"",direccion:"",comentario:"",pago:"",total:0,listo:eta(""),llega:"",items:[{n:t,q:1,notas:[]}]}).then(function(){$("pt").value="";$("pm").value="";b.disabled=false;setTimeout(function(){stLoad();refCola()},800)}).catch(function(){b.disabled=false})};
+var PQ={},PX=[],PN={};
+function pPrep(){var m=0;M.forEach(function(p,i){if(PQ[i])m=Math.max(m,PT[p[0]]!=null?PT[p[0]]:(CT[p[2]]!=null?CT[p[2]]:15))});if(PX.length)m=Math.max(m,15);return m>0?m:5}
+function pEta(){var d=new Date(Date.now()+(pPrep()+EXTRA)*60000);d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);return pad(d.getHours())+":"+pad(d.getMinutes())}
+function pRender(){var l=$("pl"),st=l.scrollTop,cat="";l.textContent="";
+M.forEach(function(m,i){if(m[2]!=cat){cat=m[2];var h=el("div","note",cat.toUpperCase());h.style.cssText="font-weight:800;margin:10px 0 2px";l.appendChild(h)}
+var r=el("div","line"),c=el("span"),mi=el("button","cb","−"),n=el("b",null,String(PQ[i]||0)),pl=el("button","cb","+");r.style.alignItems="center";r.style.gap="8px";var nm=el("span",null,m[0]+" · "+money(m[1]));nm.style.flex="1";c.style.cssText="white-space:nowrap;flex:none;display:flex;align-items:center";r.appendChild(nm);mi.style.margin=pl.style.margin="0 6px";
+mi.onclick=function(){if(PQ[i]){PQ[i]--;pRender()}};pl.onclick=function(){PQ[i]=(PQ[i]||0)+1;pRender()};c.appendChild(mi);c.appendChild(n);c.appendChild(pl);r.appendChild(c);l.appendChild(r);if(PN[i]&&PN[i].length>(PQ[i]||0))PN[i].length=PQ[i]||0;for(var k=0;k<(PQ[i]||0);k++){(function(k){var ip=document.createElement("input");ip.placeholder="Aclaración"+(PQ[i]>1?" unidad "+(k+1):"")+" (ej.: sin lechuga)";ip.value=(PN[i]||[])[k]||"";ip.style.cssText="padding:8px;margin:0 0 6px";ip.oninput=function(){(PN[i]=PN[i]||[])[k]=ip.value};l.appendChild(ip)})(k)}});
+l.scrollTop=st;var t=0,k=[];M.forEach(function(m,i){if(PQ[i]){t+=PQ[i]*m[1];k.push(PQ[i]+" x "+m[0])}});PX.forEach(function(x){t+=x.p;k.push("1 x "+x.n)});
+$("pr").textContent=k.length?k.join(", ")+" — Total "+money(t)+" · Listo aprox. a las "+pEta()+" hs":"Tocá + en los productos para armar el pedido."}
+$("pad").onclick=function(){var n=$("po").value.trim(),p=parseInt($("pp").value.replace(/\D/g,""),10)||0;if(!n)return;PX.push({n:n,p:p});$("po").value="";$("pp").value="";pRender()};
+$("pa").onclick=function(){var it=[],t=0;M.forEach(function(m,i){if(PQ[i]){var nt=[];(PN[i]||[]).forEach(function(v,k){v=(v||"").trim();if(v)nt.push(PQ[i]>1?"Unidad "+(k+1)+": "+v:"Aclaración: "+v)});it.push({n:m[0],q:PQ[i],notas:nt});t+=PQ[i]*m[1]}});PX.forEach(function(x){it.push({n:x.n,q:1,notas:[]});t+=x.p});if(!it.length)return;var b=this,eh=pEta();b.disabled=true;
+API.nuevo({t:Date.now(),tipo:"Presencial",mesa:$("pm").value.trim(),nombre:"",direccion:"",comentario:$("pcm").value.trim(),pago:$("py").value,total:t,listo:eh,llega:"",items:it}).then(function(){PQ={};PX=[];PN={};$("pm").value="";$("pcm").value="";pRender();$("pc").textContent="✅ Pedido confirmado. Listo aprox. a las "+eh+" hs. Avisale al cliente.";b.disabled=false;setTimeout(function(){stLoad();refCola()},800)}).catch(function(){b.disabled=false})};
+pRender();
 $("pg").onclick=function(){PIN=$("pn").value.trim();if(!PIN)return;$("pe").textContent="";$("stl0").hidden=true;$("stb").hidden=false;stLoad()};
 $("mx").onclick=function(){API.extra(Math.max(0,XM-5)).then(function(){setTimeout(stLoad,700)})};
 $("px").onclick=function(){API.extra(XM+5).then(function(){setTimeout(stLoad,700)})};
 setInterval(function(){if(!$("stf").hidden&&!$("stb").hidden)stLoad()},20000);
 refCola();setInterval(refCola,60000);
+route();
 upd();
 </script></body></html>
